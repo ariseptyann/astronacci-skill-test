@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+
+<div class="min-h-screen py-12 px-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">Video</h1>
+                <p class="text-gray-400">
+                    <% if (isUnlimited) { %>
+                        Anda memiliki akses ke semua <%= totalVideos %> video
+                    <% } else { %>
+                        Menampilkan <%= accessibleCount %> dari <%= totalVideos %> video (limit: <%= limit %>)
+                    <% } %>
+                </p>
+            </div>
+            <a href="/dashboard" class="text-gray-400 hover:text-white transition flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Kembali ke Dashboard
+            </a>
+        </div>
+        
+        <!-- Accessible Videos -->
+        <% if (videos.length > 0) { %>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <% videos.forEach((video, index) => { %>
+                    <a href="/videos/<%= video.id %>" class="group bg-white/10 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/20 hover:border-purple-400/50 transition-all duration-300 hover:transform hover:scale-[1.02]">
+                        <div class="aspect-video bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center relative">
+                            <% if (video.thumbnail) { %>
+                                <img src="<%= video.thumbnail %>" alt="<%= video.title %>" class="w-full h-full object-cover">
+                            <% } %>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-16 h-16 bg-white/30 backdrop-blur-lg rounded-full flex items-center justify-center group-hover:bg-purple-500/50 transition">
+                                    <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span class="absolute top-3 left-3 bg-white/20 backdrop-blur-lg text-white text-xs px-3 py-1 rounded-full">
+                                #<%= index + 1 %>
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-white font-semibold text-lg mb-2 group-hover:text-purple-400 transition"><%= video.title %></h3>
+                            <p class="text-gray-400 text-sm line-clamp-2"><%= video.description || 'Klik untuk menonton video' %></p>
+                            <div class="flex items-center gap-2 mt-4 text-purple-400 text-sm">
+                                <span>Tonton Sekarang</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="text-center py-16">
+                <svg class="w-20 h-20 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <p class="text-gray-400">Belum ada video tersedia</p>
+            </div>
+        <% } %>
+        
+        <!-- Locked Videos (if any) -->
+        <% if (lockedVideos.length > 0) { %>
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    Konten Terkunci (<%= lockedVideos.length %>)
+                </h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <% lockedVideos.forEach((video, index) => { %>
+                        <div class="relative bg-white/5 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/10 opacity-60">
+                            <div class="aspect-video bg-gradient-to-br from-gray-600/30 to-gray-700/30 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-gray-400 font-semibold text-lg mb-2"><%= video.title %></h3>
+                                <p class="text-gray-500 text-sm">Upgrade membership untuk akses</p>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+            
+            <!-- Upgrade CTA -->
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl p-8 border border-purple-500/30 text-center">
+                <h3 class="text-xl font-bold text-white mb-2">Ingin akses lebih banyak video?</h3>
+                <p class="text-gray-400 mb-6">Upgrade membership Anda untuk membuka <%= lockedVideos.length %> video lainnya</p>
+                <a href="/profile" class="btn btn-primary inline-flex items-center gap-2">
+                    Upgrade Sekarang
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </a>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
